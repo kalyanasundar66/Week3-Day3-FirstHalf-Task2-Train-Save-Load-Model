@@ -1,75 +1,229 @@
-﻿# Task 2: Train, Save and Load an MLP Model
+﻿# Task 2: Train, Save and Load an MLP Model Using PyTorch
 
-## Project Overview
-This project demonstrates training a Multi-Layer Perceptron (MLP)
-using PyTorch, saving model weights, loading a new model, and
-performing predictions.
+## 1. Project Overview
 
-## Dataset
-- Dataset: Breast Cancer Wisconsin Dataset
-- Samples: 569
-- Features: 30
-- Classes: 2
+This project demonstrates how to build and train a Multi-Layer Perceptron (MLP) neural network using PyTorch.
 
-## Model Architecture
-- Input Layer: 30 neurons
-- Hidden Layer 1: 64 neurons (ReLU)
-- Hidden Layer 2: 32 neurons (ReLU)
-- Output Layer: 2 neurons
+The project covers:
+- Loading a dataset using PyTorch Dataset and DataLoader.
+- Training an MLP for 30 epochs.
+- Evaluating model performance using validation accuracy.
+- Saving model weights using `torch.save()`.
+- Loading saved weights into a newly created model.
+- Confirming identical validation accuracy before and after loading.
+- Implementing a prediction function for a single input row.
+- Saving and restoring a full training checkpoint.
 
-## Training Configuration
-- Epochs: 30
-- Batch Size: 32
-- Optimizer: Adam
-- Learning Rate: 0.001
-- Loss Function: CrossEntropyLoss
-- Device: CPU
+## 2. Dataset Information
 
-## Results
-- Training Samples: 455
-- Validation Samples: 114
-- Validation Accuracy Before Saving: 96.49%
-- Validation Accuracy After Loading: 96.49%
+**Dataset:** Breast Cancer Wisconsin Dataset
 
-## Model Saving
-The model weights are saved using:
+| Description | Value |
+|---|---:|
+| Total samples | 569 |
+| Input features | 30 |
+| Output classes | 2 |
+| Training samples | 455 |
+| Validation samples | 114 |
+
+The dataset contains two classes:
+
+- `0` – Malignant
+- `1` – Benign
+
+## 3. Model Architecture
+
+A Multi-Layer Perceptron (MLP) was implemented using PyTorch.
+
+| Layer | Architecture |
+|---|---|
+| Input layer | 30 neurons |
+| Hidden layer 1 | 64 neurons + ReLU |
+| Hidden layer 2 | 32 neurons + ReLU |
+| Output layer | 2 neurons |
+
+## 4. Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Epochs | 30 |
+| Batch size | 32 |
+| Optimizer | Adam |
+| Learning rate | 0.001 |
+| Loss function | CrossEntropyLoss |
+| Train/validation split | 80/20 |
+| Execution device | CPU |
+| Feature preprocessing | Standardization |
+
+Training and validation data were loaded using PyTorch DataLoaders.
+
+Feature standardization statistics were calculated using the training data and applied to both training and validation datasets.
+
+## 5. Training Results
+
+The model was trained successfully for 30 epochs.
+
+| Metric | Result |
+|---|---:|
+| Final training loss | 0.0077 |
+| Validation accuracy | 96.49% |
+
+### Model Accuracy Before and After Loading
+
+The trained model was saved using:
+
+```python
 torch.save(model.state_dict(), "model.pt")
+```
 
-A new model is created and the saved weights are restored
-using load_state_dict().
+A new MLP model object was created, and the saved parameters were loaded using:
 
-## Prediction
-The predict(features) function returns:
-- Predicted class label
-- Prediction probability
+```python
+loaded_model.load_state_dict(loaded_state)
+loaded_model.eval()
+```
 
-## Bonus Challenge
-A full training checkpoint is saved with:
-- Model state_dict
-- Optimizer state_dict
-- Training epoch
-- Training loss
-- Validation accuracy
+The validation accuracy was calculated again.
 
-Training was successfully resumed for five additional epochs.
+| Evaluation | Validation Accuracy |
+|---|---:|
+| Before saving | 96.49% |
+| After loading | 96.49% |
 
-## Why Save state_dict?
-Saving state_dict is recommended because it stores learned
-parameters separately from the model architecture. This makes
-the model easier to recreate, load, and maintain.
+**Result:** Both validation accuracy values were identical.
 
-## Technologies
+## 6. Single-Row Prediction
+
+A `predict(features)` function was implemented to predict the class of one new input row.
+
+The function returns:
+- Predicted class label.
+- Predicted class name.
+- Probability associated with the predicted class.
+
+Example prediction from the execution:
+
+| Output | Result |
+|---|---|
+| Predicted label | 1 |
+| Predicted class | Benign |
+| Prediction probability | 89.75% |
+
+This is a demonstration using one validation sample and is not a medical diagnosis.
+
+## 7. Why Save Only state_dict?
+
+PyTorch recommends saving a model's `state_dict` because:
+
+1. It stores the learned model parameters, including weights and biases.
+2. It separates model parameters from the model architecture.
+3. The model architecture can be recreated independently.
+4. It makes model saving, loading, and maintenance more flexible.
+
+Example:
+
+```python
+torch.save(model.state_dict(), "model.pt")
+```
+
+To load the saved weights:
+
+```python
+loaded_model = MLP(input_size=30, num_classes=2)
+
+loaded_model.load_state_dict(
+    torch.load("model.pt", weights_only=True)
+)
+
+loaded_model.eval()
+```
+
+## 8. Bonus Challenge: Training Checkpoint
+
+A full training checkpoint was saved using `torch.save()`.
+
+The checkpoint contains:
+
+- Model state dictionary.
+- Optimizer state dictionary.
+- Completed training epoch.
+- Training loss.
+- Validation accuracy.
+
+Checkpoint file:
+
+`training_checkpoint.pt`
+
+The checkpoint was successfully loaded, and training was resumed from epoch 30.
+
+Five additional epochs were completed:
+
+| Resumed Epoch | Training Loss | Validation Accuracy |
+|---|---:|---:|
+| 31 | 0.0070 | 96.49% |
+| 32 | 0.0060 | 96.49% |
+| 33 | 0.0055 | 96.49% |
+| 34 | 0.0048 | 96.49% |
+| 35 | 0.0044 | 95.61% |
+
+The validation accuracy changed slightly during resumed training because the model continued updating its weights.
+
+## 9. Project Structure
+
+```text
+Task2_Train_Save_Load_Model/
+│
+├── data/
+│   └── breast_cancer.csv
+│
+├── screenshots/
+│   └── Task2_Accuracy_Before_After_Loading.png
+│
+├── train_model.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── model.pt
+└── training_checkpoint.pt
+```
+
+The screenshot should be added after capturing the before-and-after accuracy comparison.
+
+## 10. Technologies Used
+
 - Python
 - PyTorch
 - Pandas
 - NumPy
 - Scikit-learn
 
-## Run the Project
+## 11. Installation and Execution
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
 Install dependencies:
 
-pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
+```
 
-Run:
+Run the project:
 
+```powershell
 python train_model.py
+```
+
+## 12. Final Project Summary
+
+The MLP model was trained for 30 epochs and achieved **96.49% validation accuracy**.
+
+The model was successfully saved and loaded into a new model object. Identical validation accuracy was confirmed before and after loading.
+
+The single-row prediction function worked successfully, and the bonus full training checkpoint was saved and restored to resume training for five additional epochs.
+
+**Task 2 completed successfully, including the bonus challenge.**
