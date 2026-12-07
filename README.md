@@ -227,3 +227,18 @@ The model was successfully saved and loaded into a new model object. Identical v
 The single-row prediction function worked successfully, and the bonus full training checkpoint was saved and restored to resume training for five additional epochs.
 
 **Task 2 completed successfully, including the bonus challenge.**
+
+## Checkpoint Inspection
+
+The saved training checkpoint was inspected using
+`view_checkpoint.py`.
+
+Verified checkpoint contents:
+
+- Completed epoch: 30
+- Model parameter tensors: 6
+- Optimizer states: 6
+- Training loss: 0.0077102
+- Validation accuracy: 96.49%
+
+Checkpoint inspection completed successfully.
